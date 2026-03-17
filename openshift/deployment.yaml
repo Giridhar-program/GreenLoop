@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: greenloop
+  labels:
+    app: greenloop
+    app.kubernetes.io/name: greenloop
+    app.kubernetes.io/part-of: greenloop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: greenloop
+  template:
+    metadata:
+      labels:
+        app: greenloop
+    spec:
+      containers:
+        - name: greenloop
+          # ── Replace with your registry/username ──────────────
+          image: quay.io/YOUR_QUAY_USERNAME/greenloop:latest
+          # ─────────────────────────────────────────────────────
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+          env:
+            - name: NODE_ENV
+              value: "production"
+            - name: PORT
+              value: "8080"
+            - name: HOSTNAME
+              value: "0.0.0.0"
+            - name: NEXT_TELEMETRY_DISABLED
+              value: "1"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities:
+              drop:
+                - ALL
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
